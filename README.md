@@ -2,8 +2,7 @@
 
 Paste a message or link and get a risk score, the phrases that triggered the check, a scam category, and a safe-action tip.
 
-**Live demo:** _add your Streamlit Community Cloud or Hugging Face Spaces URL here._ Free hosts may sleep; the first load can take 30 to 60 seconds.
-
+**Live demo:** https://scamshield-ufrd9egry5wpamywxrdwon.streamlit.app/
 ## Problem
 Millions of people receive messages such as "your KYC expires today". They need a quick, explained second opinion. This tool is a research demo, not a bank control.
 
@@ -45,7 +44,7 @@ See the in-app Limitations page. In short: English-centric, weak on Hinglish, no
 
 ## Data
 - UCI SMS Spam Collection (5,574 messages), downloaded by `scripts/download_data.py` from a GitHub mirror. Not committed.
-- `data/india_test_messages.csv`: 130 synthetic messages generated from templates by `scripts/make_india_testset.py`. No real personal data.
+- `data/india_test_messages.csv`: 130 synthetic messages generated from templates by `scripts/make_india_testset.py`, 118 after deduplication. Used in evaluation. No real personal data.
 
 ## AI-use disclosure
-Built with AI assistance (Claude). The assistant wrote the initial code, test cases, and synthetic templates, and I reviewed the design and the evaluation results. Any interview explanation should be based on code the candidate understands and can modify.
+I used Claude (Anthropic) to help write the code, tests, and README. I ran the scripts myself, checked the results, and understand how the project works. I also added the threshold slider and deployed the app.
