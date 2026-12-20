@@ -1,5 +1,4 @@
 """ScamShield Streamlit app: paste an SMS, WhatsApp text or URL and get an explained second opinion."""
-import numpy as np
 import streamlit as st
 
 from scamshield.model import load_or_train
@@ -17,6 +16,17 @@ def get_model():
 st.title("🛡️ ScamShield")
 st.caption("Research demo. Not a bank, not a fraud control, and not a substitute for calling your bank.")
 
+# Decision threshold. 0.515 is the value that gives 95% recall on the SMS test set.
+threshold = st.sidebar.slider(
+    "Decision threshold",
+    min_value=0.05,
+    max_value=0.95,
+    value=0.515,
+    step=0.01,
+    help="Higher = fewer false alarms but more missed scams. Lower = catches more scams but flags more genuine messages.",
+)
+st.sidebar.caption("Default 0.515 = 95% recall on the SMS test set.")
+
 text = st.text_area("Paste a message", height=140, placeholder="e.g. Your KYC expires today, update at ...")
 url = st.text_input("Optional: a link from the message", placeholder="https://...")
 
@@ -30,12 +40,17 @@ if st.button("Check", type="primary"):
                 st.stop()
             model = get_model()
             prob = float(model.predict_proba([normalize(text)])[0, 1])
+            flagged = prob >= threshold
             triggers = sorted(set(find_triggers(text)))
             category = categorise(triggers)
 
             st.subheader("Risk")
             st.progress(min(max(prob, 0.0), 1.0), text=f"Model score {prob:.2f} (higher = more scam-like)")
-            if prob >= 0.5 and not triggers:
+            if flagged:
+                st.error(f"Model decision at threshold {threshold:.2f}: FLAGGED as scam-like")
+            else:
+                st.success(f"Model decision at threshold {threshold:.2f}: not flagged")
+            if flagged and not triggers:
                 st.info("Model flags this, but no known scam phrase is present. Check the sender through your bank's official channel.")
 
             if triggers:
